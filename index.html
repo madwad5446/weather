@@ -413,11 +413,13 @@ const R = {
 };
 
 /* ---------- radar (NEXRAD via Iowa Environmental Mesonet) ---------- */
-let map = null, baseLayer = null, frames = [], fIdx = 10, playing = null, meMark = null;
+let map = null, baseLayer = null, refLayer = null, frames = [], fIdx = 10, playing = null, meMark = null;
 const FRAMES = ['m50m','m45m','m40m','m35m','m30m','m25m','m20m','m15m','m10m','m05m',''];
 function setBase(){ if (!map || !window.L) return; if (baseLayer) map.removeLayer(baseLayer);
   const light = document.documentElement.dataset.light === '1';
-  baseLayer = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${light ? 'light_all' : 'dark_all'}/{z}/{x}/{y}{r}.png`, {subdomains:'abcd', maxZoom:12, attribution:'© OpenStreetMap © CARTO'}).addTo(map); baseLayer.bringToBack(); }
+  baseLayer = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${light ? 'Light' : 'Dark'}_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {maxZoom:12, attribution:'Esri, HERE, Garmin, © OpenStreetMap'}).addTo(map);
+  if (refLayer) map.removeLayer(refLayer);
+  refLayer = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${light ? 'Light' : 'Dark'}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {maxZoom:12, pane:'overlayPane', zIndex:650}).addTo(map); baseLayer.bringToBack(); }
 function initRadar(){
   const el = $('#map'); if (!el || !window.L) return; const p = W.place;
   if (map && map.getContainer() === el) { map.setView([p.lat, p.lon]); meMark.setLatLng([p.lat, p.lon]); return; }
